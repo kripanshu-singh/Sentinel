@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="100%" height="100%">
+  <defs>
+    <style>
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .text-step { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #0d9488; letter-spacing: 0.05em; }
+      .text-name { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #0f172a; }
+      .text-desc { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 400; fill: #64748b; }
+      .node-card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.03)); }
+      .node-card-active { fill: #f0fdfa; stroke: #14b8a6; stroke-width: 1.5; rx: 8; }
+      .node-card-dark { fill: #0f172a; stroke: #1e293b; stroke-width: 1.5; rx: 8; }
+      .node-decision { fill: #fefce8; stroke: #fde047; stroke-width: 1.5; rx: 8; }
+      .line-main { stroke: #0d9488; stroke-width: 2; fill: none; }
+      .line-sub { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="880" height="500" fill="#ffffff" rx="12" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Header -->
+  <rect x="20" y="16" width="840" height="36" rx="6" fill="#f1f5f9" />
+  <text x="35" y="39" class="text-title">Agent Execution State Machine: Temporal Grounding &amp; Fact Diffing</text>
+
+  <!-- STEP 0: Input Prompt -->
+  <rect x="40" y="75" width="220" height="75" class="node-card-dark" />
+  <text x="55" y="97" font-family="sans-serif" font-size="10" font-weight="700" fill="#2dd4bf">INCOMING PROMPT</text>
+  <text x="55" y="117" font-family="sans-serif" font-size="11" font-weight="500" fill="#f8fafc">"Has any pricing changed</text>
+  <text x="55" y="133" font-family="sans-serif" font-size="11" font-weight="500" fill="#f8fafc">since Monday on CRM tools?"</text>
+
+  <!-- STEP 1: Ingest & Temporal Normalization -->
+  <rect x="310" y="75" width="240" height="75" class="node-card-active" />
+  <text x="325" y="95" class="text-step">STEP 1: TEMPORAL ANCHORING</text>
+  <text x="325" y="115" class="text-name">Ingest &amp; Normalize Time</text>
+  <text x="325" y="132" class="text-desc">• Injects current UTC timestamp</text>
+  <text x="325" y="145" class="text-desc">• Resolves "Monday" → exact ISO date</text>
+
+  <!-- STEP 2: Memory Lookup Decision -->
+  <rect x="600" y="75" width="230" height="75" class="node-decision" />
+  <text x="615" y="95" font-family="sans-serif" font-size="10" font-weight="700" fill="#a16207">DECISION GATE</text>
+  <text x="615" y="115" class="text-name">Prior Context Needed?</text>
+  <text x="615" y="132" class="text-desc">Checks if prompt refers to past items,</text>
+  <text x="615" y="145" class="text-desc">historical answers, or past shortlists.</text>
+
+  <!-- STEP 2b: Memory Retrieval (Branch) -->
+  <rect x="600" y="185" width="230" height="70" class="node-card" />
+  <text x="615" y="205" class="text-step">MEMORY RETRIEVAL</text>
+  <text x="615" y="224" class="text-name">Chronological Session Log</text>
+  <text x="615" y="240" class="text-desc">Recalls 5 CRM tools &amp; previous prices</text>
+
+  <!-- STEP 3: Plan Search Query -->
+  <rect x="310" y="185" width="240" height="70" class="node-card" />
+  <text x="325" y="205" class="text-step">STEP 2: FORMULATE SEARCH</text>
+  <text x="325" y="224" class="text-name">Targeted Query Generation</text>
+  <text x="325" y="240" class="text-desc">Adds date filter &amp; delta keywords</text>
+
+  <!-- STEP 4: Execute Web Search -->
+  <rect x="40" y="185" width="220" height="70" class="node-card-active" />
+  <text x="55" y="205" class="text-step">STEP 3: WEB SEARCH TOOL</text>
+  <text x="55" y="224" class="text-name">Execute Web Search</text>
+  <text x="55" y="240" class="text-desc">Tavily / Google Search API</text>
+
+  <!-- STEP 5: Fact Diffing -->
+  <rect x="40" y="295" width="220" height="75" class="node-card-active" />
+  <text x="55" y="315" class="text-step">STEP 4: FACT VALIDATION</text>
+  <text x="55" y="335" class="text-name">Deterministic Fact Diffing</text>
+  <text x="55" y="352" class="text-desc">Compares historical vs live price;</text>
+  <text x="55" y="365" class="text-desc">flags variances without guessing</text>
+
+  <!-- STEP 6: Stream Response -->
+  <rect x="310" y="295" width="240" height="75" class="node-card" />
+  <text x="325" y="315" class="text-step">STEP 5: RESPONSE SYNTHESIS</text>
+  <text x="325" y="335" class="text-name">Stream Response with Citations</text>
+  <text x="325" y="352" class="text-desc">Direct plain English answer</text>
+  <text x="325" y="365" class="text-desc">with verified [Source](url) links</text>
+
+  <!-- STEP 7: Persist State -->
+  <rect x="600" y="295" width="230" height="75" class="node-card-dark" />
+  <text x="615" y="315" font-family="sans-serif" font-size="10" font-weight="700" fill="#2dd4bf">STEP 6: PERSIST &amp; COMPLETE</text>
+  <text x="615" y="335" font-family="sans-serif" font-size="13" font-weight="600" fill="#ffffff">Timestamped State Save</text>
+  <text x="615" y="352" font-family="sans-serif" font-size="11" font-weight="400" fill="#94a3b8">Updates timeline session log</text>
+  <text x="615" y="365" font-family="sans-serif" font-size="11" font-weight="400" fill="#94a3b8">for future temporal recall</text>
+
+  <!-- Metrics Bar at Bottom -->
+  <rect x="40" y="405" width="790" height="65" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+  <text x="60" y="428" font-family="sans-serif" font-size="11" font-weight="700" fill="#0f172a">PERFORMANCE &amp; ACCURACY GUARANTEES</text>
+  <text x="60" y="448" font-family="sans-serif" font-size="11" font-weight="500" fill="#0d9488">⚡ &lt; 1.2s First-Token Streaming</text>
+  <text x="280" y="448" font-family="sans-serif" font-size="11" font-weight="500" fill="#0d9488">🎯 Zero-Hallucination Pricing Diff</text>
+  <text x="520" y="448" font-family="sans-serif" font-size="11" font-weight="500" fill="#0d9488">🔗 100% Verifiable Source Links</text>
+
+  <!-- Arrows -->
+  <!-- Prompt to Step 1 -->
+  <path d="M 260 112 L 310 112" class="line-main" marker-end="url(#arrow)" />
+  <!-- Step 1 to Decision -->
+  <path d="M 550 112 L 600 112" class="line-main" marker-end="url(#arrow)" />
+  <!-- Decision YES to Memory -->
+  <path d="M 715 150 L 715 185" class="line-main" marker-end="url(#arrow)" />
+  <!-- Memory to Step 2 -->
+  <path d="M 600 220 L 550 220" class="line-main" marker-end="url(#arrow)" />
+  <!-- Decision NO direct to Step 2 -->
+  <path d="M 630 150 L 630 170 L 430 170 L 430 185" class="line-sub" marker-end="url(#arrow-slate)" />
+  <!-- Step 2 to Web Search -->
+  <path d="M 310 220 L 260 220" class="line-main" marker-end="url(#arrow)" />
+  <!-- Web Search to Fact Diff -->
+  <path d="M 150 255 L 150 295" class="line-main" marker-end="url(#arrow)" />
+  <!-- Fact Diff to Stream Response -->
+  <path d="M 260 332 L 310 332" class="line-main" marker-end="url(#arrow)" />
+  <!-- Stream Response to Persist -->
+  <path d="M 550 332 L 600 332" class="line-main" marker-end="url(#arrow)" />
+</svg>

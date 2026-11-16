@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="100%" height="100%">
+  <defs>
+    <style>
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .text-subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #475569; }
+      .text-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 400; fill: #64748b; }
+      .text-badge { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #0d9488; }
+      .text-accent { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #0f766e; }
+      .box-container { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; rx: 12; }
+      .box-card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.03)); }
+      .box-card-teal { fill: #f0fdfa; stroke: #99f6e4; stroke-width: 1.5; rx: 8; }
+      .box-card-slate { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; }
+      .line-conn { stroke: #0d9488; stroke-width: 2; fill: none; }
+      .line-conn-slate { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="880" height="340" fill="#ffffff" rx="12" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Top Header Banner -->
+  <rect x="20" y="16" width="840" height="36" rx="6" fill="#f1f5f9" />
+  <text x="35" y="39" class="text-title" fill="#0f172a">Sentinel Architecture: End-to-End System Topology</text>
+  <rect x="740" y="24" width="105" height="20" rx="10" fill="#ccfbf1" />
+  <text x="752" y="38" class="text-badge">Real-Time Web SSE</text>
+
+  <!-- COLUMN 1: Client Layer -->
+  <rect x="20" y="65" width="220" height="255" class="box-container" />
+  <text x="35" y="90" class="text-subtitle">1. CLIENT LAYER</text>
+  
+  <rect x="35" y="105" width="190" height="85" class="box-card" />
+  <rect x="45" y="115" width="35" height="18" rx="4" fill="#e0f2fe" />
+  <text x="50" y="128" font-family="sans-serif" font-size="9" font-weight="700" fill="#0284c7">REACT</text>
+  <text x="45" y="148" class="text-title">Next.js Chat UI</text>
+  <text x="45" y="165" class="text-body">• Optimistic chat threads</text>
+  <text x="45" y="180" class="text-body">• Markdown source citations</text>
+
+  <rect x="35" y="205" width="190" height="95" class="box-card-slate" />
+  <text x="45" y="228" class="text-subtitle">User Interaction</text>
+  <text x="45" y="248" class="text-body">• Natural language queries</text>
+  <text x="45" y="265" class="text-body">• Injects client UTC timestamp</text>
+  <text x="45" y="282" class="text-body">• Real-time tool status pills</text>
+
+  <!-- COLUMN 2: Transport & Edge -->
+  <rect x="260" y="65" width="180" height="255" class="box-container" />
+  <text x="275" y="90" class="text-subtitle">2. STREAMING EDGE</text>
+
+  <rect x="275" y="105" width="150" height="95" class="box-card-teal" />
+  <text x="287" y="130" class="text-accent">SSE Event Stream</text>
+  <text x="287" y="150" class="text-body">• Token-by-token stream</text>
+  <text x="287" y="167" class="text-body">• Tool state updates</text>
+  <text x="287" y="184" class="text-body">• Sub-second first byte</text>
+
+  <rect x="275" y="215" width="150" height="85" class="box-card" />
+  <text x="287" y="238" class="text-subtitle">REST Dispatch</text>
+  <text x="287" y="258" class="text-body">• Session initialization</text>
+  <text x="287" y="275" class="text-body">• Zod schema validation</text>
+  <text x="287" y="292" class="text-body">• Non-blocking handoff</text>
+
+  <!-- COLUMN 3: Sentinel Agent Engine -->
+  <rect x="460" y="65" width="400" height="255" class="box-container" />
+  <text x="475" y="90" class="text-subtitle">3. SENTINEL CORE AGENT ENGINE</text>
+
+  <!-- LangGraph Orchestrator -->
+  <rect x="475" y="105" width="180" height="95" class="box-card" />
+  <text x="487" y="128" class="text-title">LangGraph Engine</text>
+  <text x="487" y="148" class="text-body">• Deterministic state machine</text>
+  <text x="487" y="165" class="text-body">• Bounded replan / retry</text>
+  <text x="487" y="182" class="text-body">• Temporal query planner</text>
+
+  <!-- Chronological Memory -->
+  <rect x="475" y="215" width="180" height="85" class="box-card-slate" />
+  <text x="487" y="238" class="text-subtitle">Session Memory</text>
+  <text x="487" y="258" class="text-body">• Time-indexed turn history</text>
+  <text x="487" y="275" class="text-body">• Exact-date entity recall</text>
+  <text x="487" y="292" class="text-body">• Historical facts &amp; specs</text>
+
+  <!-- Web Search Tool -->
+  <rect x="670" y="105" width="175" height="95" class="box-card-teal" />
+  <text x="682" y="128" class="text-accent">Web Search Tool</text>
+  <text x="682" y="148" class="text-body">• Tavily / Google Search</text>
+  <text x="682" y="165" class="text-body">• Date-bounded filters</text>
+  <text x="682" y="182" class="text-body">• Authoritative source ranking</text>
+
+  <!-- LLM Backbone -->
+  <rect x="670" y="215" width="175" height="85" class="box-card" />
+  <text x="682" y="238" class="text-subtitle">LLM Inference</text>
+  <text x="682" y="258" class="text-body">• Gemini 2.5 Flash / Groq</text>
+  <text x="682" y="275" class="text-body">• Structured fact diffing</text>
+  <text x="682" y="292" class="text-body">• Natural response synthesis</text>
+
+  <!-- Connectors / Arrows -->
+  <!-- Client to Dispatch -->
+  <path d="M 225 250 L 275 250" class="line-conn" marker-end="url(#arrow)" />
+  <!-- Dispatch to LangGraph -->
+  <path d="M 425 250 L 450 250 L 450 152 L 475 152" class="line-conn" marker-end="url(#arrow)" />
+  <!-- LangGraph to Search Tool -->
+  <path d="M 655 135 L 670 135" class="line-conn" marker-end="url(#arrow)" />
+  <path d="M 670 160 L 655 160" class="line-conn" marker-end="url(#arrow)" />
+  <!-- LangGraph to Memory -->
+  <path d="M 565 200 L 565 215" class="line-conn-slate" marker-end="url(#arrow-slate)" />
+  <!-- LangGraph to LLM -->
+  <path d="M 655 175 L 750 175 L 750 215" class="line-conn-slate" marker-end="url(#arrow-slate)" />
+  <!-- LangGraph to SSE -->
+  <path d="M 475 135 L 425 135" class="line-conn" marker-end="url(#arrow)" />
+  <!-- SSE to Client UI -->
+  <path d="M 275 145 L 225 145" class="line-conn" marker-end="url(#arrow)" />
+</svg>

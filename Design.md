@@ -1,170 +1,148 @@
----
-name: Precision Procurement System
-colors:
-  surface: "#f7f9fb"
-  surface-dim: "#d8dadc"
-  surface-bright: "#f7f9fb"
-  surface-container-lowest: "#ffffff"
-  surface-container-low: "#f2f4f6"
-  surface-container: "#eceef0"
-  surface-container-high: "#e6e8ea"
-  surface-container-highest: "#e0e3e5"
-  on-surface: "#191c1e"
-  on-surface-variant: "#3d4947"
-  inverse-surface: "#2d3133"
-  inverse-on-surface: "#eff1f3"
-  outline: "#6d7a77"
-  outline-variant: "#bcc9c6"
-  surface-tint: "#006a61"
-  primary: "#00685f"
-  on-primary: "#ffffff"
-  primary-container: "#008378"
-  on-primary-container: "#f4fffc"
-  inverse-primary: "#6bd8cb"
-  secondary: "#565e74"
-  on-secondary: "#ffffff"
-  secondary-container: "#dae2fd"
-  on-secondary-container: "#5c647a"
-  tertiary: "#4d5d73"
-  on-tertiary: "#ffffff"
-  tertiary-container: "#66768d"
-  on-tertiary-container: "#fdfcff"
-  error: "#ba1a1a"
-  on-error: "#ffffff"
-  error-container: "#ffdad6"
-  on-error-container: "#93000a"
-  primary-fixed: "#89f5e7"
-  primary-fixed-dim: "#6bd8cb"
-  on-primary-fixed: "#00201d"
-  on-primary-fixed-variant: "#005049"
-  secondary-fixed: "#dae2fd"
-  secondary-fixed-dim: "#bec6e0"
-  on-secondary-fixed: "#131b2e"
-  on-secondary-fixed-variant: "#3f465c"
-  tertiary-fixed: "#d3e4fe"
-  tertiary-fixed-dim: "#b7c8e1"
-  on-tertiary-fixed: "#0b1c30"
-  on-tertiary-fixed-variant: "#38485d"
-  background: "#f7f9fb"
-  on-background: "#191c1e"
-  surface-variant: "#e0e3e5"
-typography:
-  display:
-    fontFamily: Inter
-    fontSize: 36px
-    fontWeight: "700"
-    lineHeight: 44px
-    letterSpacing: -0.02em
-  headline-lg:
-    fontFamily: Inter
-    fontSize: 24px
-    fontWeight: "600"
-    lineHeight: 32px
-    letterSpacing: -0.015em
-  headline-md:
-    fontFamily: Inter
-    fontSize: 20px
-    fontWeight: "600"
-    lineHeight: 28px
-    letterSpacing: -0.01em
-  body-lg:
-    fontFamily: Inter
-    fontSize: 16px
-    fontWeight: "400"
-    lineHeight: 24px
-    letterSpacing: -0.01em
-  body-md:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: "400"
-    lineHeight: 20px
-    letterSpacing: -0.01em
-  label-md:
-    fontFamily: Inter
-    fontSize: 12px
-    fontWeight: "500"
-    lineHeight: 16px
-    letterSpacing: 0.01em
-  mono-label:
-    fontFamily: JetBrains Mono
-    fontSize: 12px
-    fontWeight: "400"
-    lineHeight: 16px
-    letterSpacing: 0em
-rounded:
-  sm: 0.25rem
-  DEFAULT: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
-  full: 9999px
-spacing:
-  unit: 4px
-  container-max: 1440px
-  gutter: 24px
-  margin-mobile: 16px
-  margin-desktop: 32px
-  stack-xs: 4px
-  stack-sm: 8px
-  stack-md: 16px
-  stack-lg: 24px
-  stack-xl: 48px
+# DESIGN.md — Sentinel: Fast, Fact-Grounded Chat Agent with Web Search
+
+Sentinel is a real-time, fact-grounded chat agent equipped with a single tool: **web search**. It is engineered to excel at conversational memory, temporal grounding ("since Monday", "on 3 November"), and live factual diffing without hallucination or latency bloat.
+
 ---
 
-## Brand & Style
+## 1. How It Works
 
-The design system is engineered for B2B procurement and high-stakes financial reconciliation. The personality is authoritative, calm, and hyper-efficient. It draws primarily from **Modern Corporate Minimalism**, emphasizing clarity, rigorous alignment, and a reduction of visual noise to facilitate complex decision-making.
+### End-to-End System Topology
 
-The aesthetic prioritizes functionality over decoration, utilizing a "Software-as-an-Infrastructure" approach. It features high information density balanced by purposeful whitespace, subtle depth, and a focused color application that directs attention only where necessary.
+```text
+┌─────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                SENTINEL SYSTEM TOPOLOGY                                     │
+└─────────────────────────────────────────────────────────────────────────────────────────────┘
 
-## Colors
+ ┌───────────────────────────┐         ┌─────────────────────────┐         ┌─────────────────────────────────┐
+ │       CLIENT LAYER        │         │     STREAMING EDGE      │         │      SENTINEL AGENT ENGINE      │
+ │                           │         │                         │         │                                 │
+ │  ┌─────────────────────┐  │  HTTP   │  ┌───────────────────┐  │  Handoff│  ┌───────────────────────────┐  │
+ │  │   Next.js Chat UI   │──┼─────────┼─►│   API Dispatch    │──┼─────────┼─►│  LangGraph StateGraph     │  │
+ │  │  • Optimistic UI    │  │         │  │  • Zod Validation │  │         │  │  • Deterministic Node Plan│  │
+ │  │  • Streamed Tokens  │  │         │  └───────────────────┘  │         │  │  • Bounded Replan/Retry   │  │
+ │  └──────────▲──────────┘  │         │                         │         │  └─────────────┬─────────────┘  │
+ │             │             │   SSE   │  ┌───────────────────┐  │  Stream │                │                │
+ │             │             │◄────────┼──│ SSE Event Stream  │◄─┼─────────┼────────────────┤                │
+ │             │             │ Events  │  │ • Token Delivery  │  │         │                ▼                │
+ │             │             │         │  │ • Tool States     │  │         │   ┌─────────────────────────┐   │
+ │             │             │         │  └───────────────────┘  │         │   │  Web Search Tool        │   │
+ │             │             │         │                         │         │   │  (Tavily/Google Search) │   │
+ │             │             │         │                         │         │   └────────────┬────────────┘   │
+ │             │             │         │                         │         │                │                │
+ │             │             │         │                         │         │                ▼                │
+ │  ┌──────────┴──────────┐  │         │                         │         │   ┌─────────────────────────┐   │
+ │  │ User Interaction    │  │         │                         │         │   │  Chronological Memory   │   │
+ │  │ • Natural Language  │  │         │                         │         │   │  • Time-Indexed History │   │
+ │  │ • Client Timestamp  │  │         │                         │         │   │  • Exact Entity Recall  │   │
+ │  └─────────────────────┘  │         │                         │         │   └─────────────────────────┘   │
+ └───────────────────────────┘         └─────────────────────────┘         └─────────────────────────────────┘
+```
 
-The palette is rooted in a structured range of Slate and Zinc grays to establish a professional foundation.
+### Agent Execution Lifecycle (State Machine)
 
-- **Primary (Teal 600):** Reserved strictly for primary actions, progress indicators, and active states. It acts as a "beacon" within a neutral environment.
-- **Surface & Background:** White (#FFFFFF) is used for the primary workspace (cards, canvases), while Slate 50 (#F8FAFC) provides structural contrast for sidebars and background grounding.
-- **Typography:** Slate 900 for maximum legibility in body text; Slate 500 for secondary information and metadata.
-- **Borders:** Slate 200 is the standard for hair-line dividers and component boundaries, ensuring separation without visual clutter.
+```text
+┌─────────────────────────────────────────────────────────────────────────────────────────────┐
+│                        AGENT EXECUTION LIFECYCLE (STATE MACHINE)                            │
+└─────────────────────────────────────────────────────────────────────────────────────────────┘
 
-## Typography
+ [ Incoming User Prompt ]
+ (e.g. "Has any pricing changed since Monday on CRM tools?")
+             │
+             ▼
+ ┌────────────────────────────────────────────────┐
+ │ 1. INGEST & TEMPORAL NORMALIZATION             │
+ │    • Injects current UTC timestamp             │
+ │    • Resolves "Monday" -> 2026-11-10           │
+ └───────────────────────┬────────────────────────┘
+                         │
+                         ▼
+             /───────────────────────\
+            <  Prior Context Needed?  >
+             \───────────────────────/
+                   │           │
+          Yes      │           │  No
+     ┌─────────────┘           └───────────────────────┐
+     ▼                                                 ▼
+ ┌───────────────────────────────┐         ┌───────────────────────────────┐
+ │ 2. CHRONOLOGICAL RECALL       │         │ 3. TARGETED SEARCH FORMULATION│
+ │    • Query session state      │────────►│    • Inject date window       │
+ │    • Retrieve past tools/price│         │    • Query: [Entity] pricing  │
+ └───────────────────────────────┘         └───────────────┬───────────────┘
+                                                           │
+                                                           ▼
+ ┌───────────────────────────────┐         ┌───────────────────────────────┐
+ │ 5. DETERMINISTIC FACT DIFFING │         │ 4. EXECUTE WEB SEARCH TOOL    │
+ │    • Compare Memory vs Live   │◄────────│    • Fetch live web snippets  │
+ │    • Calculate exact deltas   │         │    • Parse candidate URLs     │
+ └───────────────┬───────────────┘         └───────────────────────────────┘
+                 │
+                 ▼
+ ┌────────────────────────────────────────────────┐
+ │ 6. STREAM RESPONSE WITH CITATIONS              │
+ │    • Markdown response stream (SSE)            │
+ │    • Verifiable inline [Source](url) links     │
+ └───────────────────────┬────────────────────────┘
+                         │
+                         ▼
+ ┌────────────────────────────────────────────────┐
+ │ 7. PERSIST TIMESTAMPTED STATE                  │
+ │    • Save turn Q&A and newly verified facts    │
+ │    • Ready for next temporal delta query       │
+ └────────────────────────────────────────────────┘
+```
 
-This design system utilizes **Inter** for all UI elements to take advantage of its exceptional legibility and neutral tone.
+1. **Temporal Grounding & Normalization:** When a prompt arrives (e.g. _"What did I ask on 3 November?"_ or _"Has pricing changed since Tuesday?"_), the agent anchors the current UTC timestamp and translates relative expressions into absolute ISO date boundaries before any search occurs.
+2. **Chronological Context Retrieval:** The session memory indexes prior user inquiries and agent responses by turn timestamp. Queries asking about past discussions recall the exact entity state (e.g. the 5 CRM tools shortlisted previously).
+3. **Targeted Search Query Formulation:** The agent constructs high-signal queries targeting delta indicators (e.g. `"HubSpot CRM pricing changes November 2026"`, `"Supabase Postgres pricing tiers"`).
+4. **Fact Diffing & Verification:** Instead of blindly re-summarizing the web, the agent extracts the delta: comparing historical assertions in memory against the newly fetched web snippets.
+5. **Low-Latency Streaming:** Tokens and search status events stream to the client via SSE, delivering sub-second perceived latency with direct markdown citations.
 
-- **Tracking:** Tight letter spacing (-1% to -2%) is applied to headings to create a modern, "engineered" look.
-- **Hierarchy:** Contrast is achieved through weight (Medium/SemiBold) rather than extreme size shifts, maintaining a compact density suitable for data-rich dashboards.
-- **Monospacing:** Use JetBrains Mono for transaction IDs, currency amounts, and SKU numbers to ensure character alignment in tables and financial reports.
+---
 
-## Layout & Spacing
+## 2. Why We Built It This Way
 
-The layout follows a **12-column fluid grid** for desktop, optimized for a maximum content width of 1440px.
+### A. Sub-Second Latency & Conversational Speed
 
-- **Rhythm:** A strict 4px base unit governs all dimensions.
-- **Density:** High-density views (tables, lists) use 8px or 12px vertical padding. Low-density views (settings, landing pages) use 16px or 24px.
-- **Adaptation:** On mobile, columns collapse to a single stack with 16px side margins. On tablet, the grid transitions to 8 columns with 24px margins.
+- **Single-Turn Decision Paths:** Naive ReAct agents spend 4–8 seconds in iterative reflection loops. Sentinel uses a structured state graph that decides search parameters deterministically in a single forward pass when possible.
+- **SSE Token Streaming:** The UI begins rendering response tokens within **< 1.2s**, streaming web tool invocation indicators (e.g. `Searching: "Supabase pricing updates..."`) so the user never stares at an idle spinner.
 
-## Elevation & Depth
+### B. High-Precision Temporal Grounding ("Getting Things Right")
 
-Depth is communicated through **Tonal Layering** and **Soft Ambient Shadows**.
+The benchmark queries (_"since Monday"_, _"on 3 November"_) trip up generic LLMs because their pre-training has no concept of "today" and vector databases lose chronological sequence.
 
-- **Level 0 (Flat):** Used for the main background (Slate 50).
-- **Level 1 (Raised):** Cards and primary containers use White background with a 1px border (Slate 200). No shadow is used for static elements.
-- **Level 2 (Overlay):** Dropdowns, tooltips, and floating menus use a very soft, diffused shadow (0px 4px 12px rgba(15, 23, 42, 0.08)) to indicate interactivity and separation from the base canvas.
-- **Active State:** Elements being dragged or high-priority modals use a sharper, more defined shadow (0px 10px 25px rgba(15, 23, 42, 0.12)).
+- Every conversation turn is stamped with immutable UTC time metadata.
+- Date expressions are pre-parsed into search filters (`time_range: "week"` or exact published date thresholds), ensuring the search tool retrieves changes made _since_ that event, rather than historical articles from 2023.
 
-## Shapes
+### C. Fact Diffing vs. Pure Summarization
 
-The shape language is controlled and precise.
+When asked _"Has any pricing changed?"_, an average agent simply searches and prints current prices, leaving the user to figure out what changed. Sentinel extracts the past reference value from memory, queries current live values, and formats the **delta** (e.g. _"$12 $\to$ $15/user/month on tier X, others unchanged"_).
 
-- **Base (8px):** Standard for buttons, input fields, and small UI components.
-- **Large (12px):** Used for cards and primary layout containers.
-- **Extra Large (16px):** Reserved for modals and large-scale empty state illustrations.
-- **Pill (Full):** Used exclusively for Status Badges (e.g., "Paid", "Pending") and search bars.
+### D. Natural, Direct Interaction ("Good to Talk To")
 
-## Components
+- No robotic preambles (_"Sure, I'll search the web for you"_).
+- Inline markdown source links `[Domain](url)` for every factual assertion.
+- Honest uncertainty: if a search returns ambiguous or paywalled data, the agent reports the exact variance rather than inventing numbers.
 
-- **Buttons:** Primary buttons use the Teal 600 background with white text. Secondary buttons use a white background with a Slate 200 border. Hover states should involve a subtle darken (Teal 700) or a faint gray fill (Slate 100).
-- **Input Fields:** 1px Slate 200 border, 8px radius. On focus, the border transitions to Teal 600 with a 2px outer glow (Teal 600 at 10% opacity).
-- **Data Tables:** These are the core of the system. Use "Zebra" striping only on extremely wide tables. Default to thin 1px horizontal dividers. Header cells should use `label-md` in Slate 500 with uppercase transformation.
-- **Status Chips:** High-contrast text on low-contrast backgrounds (e.g., Success is Emerald 700 text on Emerald 50 background).
-- **Cards:** White background, 1px Slate 200 border, 12px corner radius. Group related data points using internal dividers rather than multiple nested cards.
-- **Navigation:** Vertical sidebar using Slate 50 background. Active links should be indicated by a Teal 600 vertical bar (2px width) on the leading edge and a subtle weight change in text.
+---
+
+## 3. What We Considered and Rejected
+
+| Architecture Considered                                | Why We Rejected It                                                                                                                                                                                    | What We Chose Instead                                                                                                                                                                 |
+| :----------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Unbounded Autonomous ReAct Loop**                    | High token consumption, non-deterministic latency spikes (6–12s), and prone to infinite query thrashing when search results are noisy.                                                                | **LangGraph StateGraph:** Deterministic node transitions (`Ingest` $\to$ `Memory` $\to$ `Search` $\to$ `Diff` $\to$ `Stream`) with strict recursion caps.                             |
+| **Vector RAG for Conversation Memory**                 | Cosine similarity ignores chronology. Searching for _"Postgres pricing"_ retrieves every Postgres mention in chat history regardless of date, failing queries like _"What did I ask on 3 November?"_. | **Timestamped Chronological Session Index:** Fast exact date-indexed memory retrieval augmented with entity tags.                                                                     |
+| **Heavy Headless Browser (Playwright) for all search** | Playwright browser startup and DOM execution takes 3–5 seconds per page—unacceptable for an interactive chat agent.                                                                                   | **API Search Engine with targeted DOM extraction:** Fast API-based search (Tavily/Google) for instant snippets; deep browser extraction reserved solely for high-stakes verification. |
+| **Monolithic Serverless Function**                     | Serverless cold starts and short execution timeouts break streaming and stateful multi-step verification.                                                                                             | **Decoupled Architecture:** Reactive Next.js UI frontend + dedicated stateful worker runtime communicating over SSE.                                                                  |
+
+---
+
+## 4. What We'd Do With Another Week
+
+1. **Proactive Background Delta Nudges (Minimi Native Integration):**  
+   Extend the agent from _reactive_ chat to _proactive_ background monitoring. If a user shortlists CRM tools or queries Postgres pricing, the agent registers a lightweight background watcher that periodically crawls changelogs and pushes a notification to the Mac menubar only when a meaningful price or feature delta occurs.
+2. **Local-First SQLite + BM25 Hybrid Memory:**  
+   Store session history and entity memory locally on-device using SQLite with BM25 full-text search and date indices, giving 0ms memory retrieval without remote database round-trips.
+3. **Speculative Parallel Query Fan-Out:**  
+   When a user asks about 5 distinct entities (e.g. _"5 shortlisted CRM tools"_), execute 5 search queries in parallel via `Promise.all` rather than sequentially, reducing multi-entity audit latency from 6s down to 1.5s.
+4. **Confidence Score Badges on Citations:**  
+   Tag citations with freshness and authority scores (e.g. official pricing domain vs. third-party blog post) so users can immediately evaluate source credibility.
