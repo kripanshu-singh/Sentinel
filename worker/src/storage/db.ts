@@ -17,10 +17,9 @@ import {
   pgEnum,
 } from "drizzle-orm/pg-core";
 
-const DATABASE_URL = process.env.DATABASE_URL;
-if (!DATABASE_URL) {
-  throw new Error("DATABASE_URL environment variable is required");
-}
+const DATABASE_URL =
+  process.env.DATABASE_URL ||
+  "postgresql://postgres:postgres@localhost:5432/sentinel";
 
 // ---------------------------------------------------------------------------
 // Postgres client
