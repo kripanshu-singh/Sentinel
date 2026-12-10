@@ -112,7 +112,19 @@ export class Navigator {
           "BROWSER_PROVIDER is set to 'hyperbrowser' but HYPERBROWSER_API_KEY is not configured."
         );
       }
-      await this.initializeHyperbrowser(hyperbrowserApiKey, viewport, userAgent);
+      try {
+        await this.initializeHyperbrowser(hyperbrowserApiKey, viewport, userAgent);
+      } catch (err: unknown) {
+        if (provider === "hyperbrowser") {
+          throw err;
+        }
+        const reason = err instanceof Error ? err.message : String(err);
+        console.warn(
+          `[navigator] Hyperbrowser session failed (${reason}); falling back to local Chromium.`
+        );
+        await this.close();
+        await this.initializeLocal(viewport, userAgent);
+      }
     } else {
       await this.initializeLocal(viewport, userAgent);
     }
