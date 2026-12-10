@@ -62,10 +62,10 @@ interface SuggestedWorkflow {
 const SUGGESTED_WORKFLOWS: SuggestedWorkflow[] = [
   {
     icon: Bot,
-    title: "eBay — Sony WH-1000XM5 Price Audit",
+    title: "Amazon — Sony WH-1000XM5 Price Audit",
     description:
-      "Audit Sony WH-1000XM5 Noise-Canceling Headphones on eBay. Enforce a strict $250 price ceiling (Triggers live HITL panel).",
-    goal: "Find the price of Sony WH-1000XM5 Noise-Canceling Headphones on eBay and verify that the unit price does not exceed $250.",
+      "Audit Sony WH-1000XM5 Noise-Canceling Headphones on Amazon. Enforce a strict $250 price ceiling (Triggers live HITL panel).",
+    goal: "Find the price of Sony WH-1000XM5 Noise-Canceling Headphones on Amazon and verify that the unit price does not exceed $250.",
     storefrontUrl: "",
     targetUnitPrice: "250.00",
     varianceThresholdPct: "0",

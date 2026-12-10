@@ -209,7 +209,9 @@ npm run dev
 | `GEMINI_MODEL` | ☑️ optional | Override default model (e.g. `gemini-2.5-flash`) |
 | `PORT` | ☑️ optional | HTTP port (default `3001`; Render uses `10000`) |
 | `WORKER_CONCURRENCY` | ☑️ optional | Max concurrent Playwright runs (default `1`) |
-| `PLAYWRIGHT_HEADLESS` | ☑️ optional | `true` in production, `false` for local debugging |
+| `HYPERBROWSER_API_KEY` | ☑️ optional | Hyperbrowser API key — runs Playwright over CDP on managed [Hyperbrowser](https://www.hyperbrowser.ai/) cloud sessions when set |
+| `BROWSER_PROVIDER` | ☑️ optional | `hyperbrowser` or `local` (defaults to `hyperbrowser` when `HYPERBROWSER_API_KEY` is set, otherwise `local`) |
+| `PLAYWRIGHT_HEADLESS` | ☑️ optional | `true` in production, `false` for local Chromium debugging |
 
 ---
 

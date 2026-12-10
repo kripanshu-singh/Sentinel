@@ -10,6 +10,7 @@
  * anti-bot walls (hCaptcha, reCAPTCHA v3) still require a solving service.
  */
 
+import { Hyperbrowser } from "@hyperbrowser/sdk";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 
 // ---------------------------------------------------------------------------
@@ -94,11 +95,93 @@ export class Navigator {
   private browser: Browser | null = null;
   private context: BrowserContext | null = null;
   private page: Page | null = null;
+  private hyperbrowserClient: Hyperbrowser | null = null;
+  private hyperbrowserSessionId: string | null = null;
 
   async initialize(): Promise<Page> {
-    const headless = process.env.PLAYWRIGHT_HEADLESS !== "false";
     const userAgent = pick(USER_AGENTS);
     const viewport = pick(VIEWPORTS);
+    const provider = process.env.BROWSER_PROVIDER?.trim().toLowerCase();
+    const hyperbrowserApiKey = process.env.HYPERBROWSER_API_KEY?.trim();
+    const useHyperbrowser =
+      provider === "hyperbrowser" || (provider !== "local" && Boolean(hyperbrowserApiKey));
+
+    if (useHyperbrowser) {
+      if (!hyperbrowserApiKey) {
+        throw new Error(
+          "BROWSER_PROVIDER is set to 'hyperbrowser' but HYPERBROWSER_API_KEY is not configured."
+        );
+      }
+      await this.initializeHyperbrowser(hyperbrowserApiKey, viewport, userAgent);
+    } else {
+      await this.initializeLocal(viewport, userAgent);
+    }
+
+    if (!this.page) {
+      throw new Error("Navigator failed to create a browser page.");
+    }
+
+    // Block heavy media (video) and web fonts to speed up load times without
+    // hiding product images from the live browser capture view.
+    await this.page.route("**/*", (route) => {
+      const type = route.request().resourceType();
+      if (["media", "font"].includes(type)) {
+        route.abort().catch(() => undefined);
+      } else {
+        route.continue().catch(() => undefined);
+      }
+    });
+
+    return this.page;
+  }
+
+  private async initializeHyperbrowser(
+    apiKey: string,
+    viewport: { width: number; height: number },
+    userAgent: string
+  ): Promise<void> {
+    const client = new Hyperbrowser({ apiKey });
+    const session = await client.sessions.create({
+      useStealth: true,
+      acceptCookies: true,
+      screen: { width: viewport.width, height: viewport.height },
+    });
+
+    this.hyperbrowserClient = client;
+    this.hyperbrowserSessionId = session.id;
+
+    try {
+      if (!session.wsEndpoint) {
+        throw new Error(`Hyperbrowser session ${session.id} did not return a wsEndpoint.`);
+      }
+
+      this.browser = await chromium.connectOverCDP(session.wsEndpoint);
+      const defaultContext = this.browser.contexts()[0];
+      this.context =
+        defaultContext ??
+        (await this.browser.newContext({
+          viewport,
+          userAgent,
+          locale: "en-US",
+          timezoneId: "America/New_York",
+          extraHTTPHeaders: {
+            "Accept-Language": "en-US,en;q=0.9",
+          },
+        }));
+
+      await this.context.addInitScript(STEALTH_INIT_SCRIPT);
+      this.page = this.context.pages()[0] ?? (await this.context.newPage());
+    } catch (err) {
+      await this.close();
+      throw err;
+    }
+  }
+
+  private async initializeLocal(
+    viewport: { width: number; height: number },
+    userAgent: string
+  ): Promise<void> {
+    const headless = process.env.PLAYWRIGHT_HEADLESS !== "false";
 
     this.browser = await chromium.launch({
       headless,
@@ -143,19 +226,6 @@ export class Navigator {
     await this.context.addInitScript(STEALTH_INIT_SCRIPT);
 
     this.page = await this.context.newPage();
-
-    // Block heavy media (video) and web fonts to speed up load times without
-    // hiding product images from the live browser capture view.
-    await this.page.route("**/*", (route) => {
-      const type = route.request().resourceType();
-      if (["media", "font"].includes(type)) {
-        route.abort().catch(() => undefined);
-      } else {
-        route.continue().catch(() => undefined);
-      }
-    });
-
-    return this.page;
   }
 
   getPage(): Page {
@@ -225,8 +295,23 @@ export class Navigator {
   }
 
   async close(): Promise<void> {
-    if (this.browser) {
-      await this.browser.close();
+    try {
+      if (this.browser) {
+        await this.browser.close();
+      }
+    } finally {
+      this.browser = null;
+      this.context = null;
+      this.page = null;
+      if (this.hyperbrowserClient && this.hyperbrowserSessionId) {
+        const sessionId = this.hyperbrowserSessionId;
+        const client = this.hyperbrowserClient;
+        this.hyperbrowserSessionId = null;
+        this.hyperbrowserClient = null;
+        await client.sessions.stop(sessionId).catch((err: unknown) => {
+          console.warn(`[hyperbrowser] Error stopping session ${sessionId}:`, err);
+        });
+      }
     }
   }
 }
